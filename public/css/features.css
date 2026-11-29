@@ -283,7 +283,7 @@
 
 /* product: chosen design shown in the enquiry form */
 .design-picked { margin: 0 0 .6rem; font-size: .92rem; color: var(--muted, #6b6b6b); }
-.gallery-main [data-full] { display: block; cursor: zoom-in; }
+.gallery-main [data-full] { display: block; height: 100%; cursor: zoom-in; }
 
 /* ---------- phones: compact catalogue filters and a hero that shows the bolts sooner ---------- */
 @media (max-width: 860px) {
