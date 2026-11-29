@@ -111,6 +111,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#efe9df';
     ctx.fillRect(0, 0, cssW, cssH);
+    message(ctx, cssW, cssH, 'Loading the sample…'); // the flat photo can take a moment on a slow connection
     stage.classList.add('loading');
     let img;
     try { img = await load(sample.src); } catch {
