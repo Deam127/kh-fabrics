@@ -144,6 +144,7 @@
     const full = g.querySelector('.gallery-main [data-full]');
     const pick = (b) => {
       const label = b.dataset.label || '';
+      document.dispatchEvent(new CustomEvent('kh:design', { detail: label })); // the full-width sample follows along
       document.querySelectorAll('[data-current-design]').forEach((i) => { i.value = label; });
       document.querySelectorAll('[data-design-note]').forEach((n) => { n.hidden = !label; const s = n.querySelector('[data-design-name]'); if (s) s.textContent = label; });
       document.querySelectorAll('[data-wa-product]').forEach((a) => {
