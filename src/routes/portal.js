@@ -125,7 +125,7 @@ portalApi.get('/products/:id', (req, res) => {
   if (!product) return fail(res, 404, 'Product not found.');
   const movements = db.prepare(`SELECT m.*, u.name AS user_name FROM stock_movements m
     LEFT JOIN users u ON u.id = m.user_id WHERE m.product_id = ? ORDER BY m.id DESC LIMIT 50`).all(product.id);
-  const images = db.prepare('SELECT id, url, label, sort FROM product_images WHERE product_id = ? ORDER BY sort, id').all(product.id);
+  const images = db.prepare('SELECT id, url, label, sort, flat_url, flat_cm FROM product_images WHERE product_id = ? ORDER BY sort, id').all(product.id);
   ok(res, { product, movements, images });
 });
 
@@ -140,11 +140,27 @@ portalApi.post('/products/:id/images', async (req, res) => {
   ok(res);
 });
 
-portalApi.patch('/products/:id/images/:imageId', (req, res) => {
+const UPLOAD_URL = /^\/uploads\/[A-Za-z0-9][\w-]*\.(jpe?g|png|webp)$/i;
+const MIN_FLAT_CM = 5;
+const MAX_FLAT_CM = 1000;
+
+portalApi.patch('/products/:id/images/:imageId', async (req, res) => {
   const img = db.prepare('SELECT * FROM product_images WHERE id = ? AND product_id = ?').get(req.params.imageId, req.params.id);
   if (!img) return fail(res, 404, 'Image not found.');
+  // Full-width sample: a flat photo (an /uploads/ image, or '' to remove) and the width it shows, in cm.
+  const flatUrl = req.body?.flat_url;
+  if (flatUrl !== undefined && flatUrl !== '' && (!UPLOAD_URL.test(String(flatUrl)) || !(await files.get(String(flatUrl))))) {
+    return fail(res, 400, 'Upload the flat photo first.');
+  }
+  const flatCm = req.body?.flat_cm === undefined || req.body.flat_cm === '' || req.body.flat_cm === null ? undefined : toNum(req.body.flat_cm);
+  if (flatCm !== undefined && (flatCm == null || flatCm < MIN_FLAT_CM || flatCm > MAX_FLAT_CM)) {
+    return fail(res, 400, `How wide the flat photo is must be between ${MIN_FLAT_CM} and ${MAX_FLAT_CM} cm.`);
+  }
   db.transaction(() => {
     if (req.body?.label !== undefined) db.prepare('UPDATE product_images SET label = ? WHERE id = ?').run(clip(req.body.label, 60), img.id);
+    if (flatUrl !== undefined) db.prepare('UPDATE product_images SET flat_url = ? WHERE id = ?').run(flatUrl || null, img.id);
+    if (flatCm !== undefined) db.prepare('UPDATE product_images SET flat_cm = ? WHERE id = ?').run(round2(flatCm), img.id);
+    if (req.body?.flat_cm === '' || req.body?.flat_cm === null) db.prepare('UPDATE product_images SET flat_cm = NULL WHERE id = ?').run(img.id);
     if (req.body?.main) {
       db.prepare('UPDATE product_images SET sort = sort + 1 WHERE product_id = ?').run(img.product_id);
       db.prepare('UPDATE product_images SET sort = 0 WHERE id = ?').run(img.id);

@@ -22,7 +22,8 @@
     "cf:deploy": "wrangler deploy",
     "cf:push": "node scripts/cf-push.js",
     "cf:export": "node scripts/cf-export.js",
-    "export:static": "node scripts/static-export.js"
+    "export:static": "node scripts/static-export.js",
+    "demo:samples": "node scripts/demo/samples.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

@@ -609,3 +609,29 @@ export async function renderScene(kind, options, seed = 1) {
 
 export const PATTERN_NAMES = Object.keys(PATTERNS);
 export const SCENE_NAMES = Object.keys(SCENES);
+
+/* ------------------------------------------------------------- flat, to-scale sample
+   The demo "photos" are taken to show about 60 cm of fabric across their 1200 px (20 px per cm). A flat
+   sample redraws the same pattern at that real-world scale across the whole roll width × 1 metre, with no
+   drape or lighting, so the product page can lay rulers over it. */
+const PHOTO_PX_PER_CM = W / 60;
+const MAX_SAMPLE_PX = 2400;
+export const PATTERNED = new Set(['stripe', 'check', 'tartan', 'dots', 'floral', 'ditsy', 'shweshwe', 'ankara', 'damask', 'lace',
+  'tiedye', 'leopard', 'chevron', 'geometric', 'paisley', 'leaves', 'brush', 'houndstooth']);
+
+/** True when a demo fabric has a visible repeat worth showing at full width. */
+export function isPatterned({ pattern, palette }) {
+  return PATTERNED.has(pattern) || ((pattern === 'knit' || pattern === 'canvas') && palette.length > 1);
+}
+
+/** Flat sample covering widthCm × lengthCm. Returns { buf, pxPerCm }. */
+export async function renderFlatSample({ pattern, palette, scale = 90 }, widthCm, lengthCm = 100, seed = 1) {
+  const pxPerCm = Math.min(10, Math.max(5, MAX_SAMPLE_PX / widthCm));
+  const w = Math.round(widthCm * pxPerCm); const h = Math.round(lengthCm * pxPerCm);
+  const r = rng(seed);
+  const [c, ctx] = canvas(w, h);
+  PATTERNS[pattern](ctx, palette, r, (scale / PHOTO_PX_PER_CM) * pxPerCm, w, h);
+  weave(ctx, 3, 0.025, w, h);
+  grain(ctx, 5, r, w, h);
+  return { buf: await c.encode('jpeg', 85), pxPerCm };
+}

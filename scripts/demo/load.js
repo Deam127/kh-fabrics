@@ -16,6 +16,7 @@ import { DATA_DIR, UPLOAD_DIR } from '../../src/config.js';
 import { addProductImage } from '../../src/products.js';
 import { renderFabric, renderScene } from './render.js';
 import { DEMO_PRODUCTS } from './catalogue.js';
+import { addFlatSamples } from './samples.js';
 
 const DEMO_NOTICE = 'Demo catalogue: products, photos and prices are samples while our full range is being loaded.';
 const PURGE_TABLES = ['order_items', 'orders', 'stock_movements', 'enquiries', 'instagram_posts', 'subscribers', 'reviews', 'makers', 'product_images', 'products'];
@@ -97,6 +98,8 @@ try {
   await backup();
   purge();
   const photos = await load();
+  const samples = await addFlatSamples(() => {});
+  out(`Added ${samples} full-width samples for the patterned fabrics.`);
   setSetting('announcement', DEMO_NOTICE);
   out(`Done: ${DEMO_PRODUCTS.length} demo products, ${photos} photos. A demo notice is showing on the site (Portal → Settings → Announcement to change it).`);
 } catch (err) {

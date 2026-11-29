@@ -40,6 +40,16 @@ Photos sell fabric online more than anything else.
 - Name each file to match the spreadsheet (`trs-navy.jpg`), or send them in one folder per product.
 - **No stickers or text on the photo.** Some old photos had a "TSR JAQUARED" sticker, and the product name already shows on the website.
 
+### Patterned fabrics: one flat photo for the "full width" view
+
+For prints, checks, lace and anything with a repeat, the website can show **one metre at the full roll width, to scale, with rulers**. That way customers see how big the pattern really is and how it repeats. For each colourway we need:
+
+- **A flat photo.** Lay the fabric flat on a table or the floor, in even daylight, and photograph it **straight from above** (not at an angle). Fill the photo with fabric: no table edges.
+- **How wide that photo is, in cm.** Lay a tape measure along the top edge, or simply measure how much fabric fits across the photo (for example "50 cm"). Write it next to the file name, such as `trs-navy-flat.jpg = 50 cm`.
+- **The roll width** (already in the spreadsheet's "Width (cm)" column).
+
+Staff can also add these later in the portal: open a product, then a photo's "Name & sample" panel, then "Upload flat photo", and enter the width.
+
 ## 3. Haberdashery
 
 The website now has a full Haberdashery department. Even before individual items are listed, it shows customers what you carry and invites them to WhatsApp a photo for matching. To list items properly, please send the **popular lines** in each group:

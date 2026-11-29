@@ -116,3 +116,33 @@ test('review fixes: odd query values, filtered empty searches, and the search lo
   assert.deepEqual(long.params, {});
   assert.equal((await fetch(`${base}/catalogue?q=${encodeURIComponent('traditional african wedding matric curtain uniform')}`)).status, 200);
 });
+
+test('full-width sample: shown for a fabric with a flat photo and a width, and the portal validates the photo and its cm', async () => {
+  const id = db.prepare("SELECT id FROM products WHERE slug = 'cheap-print'").get().id;
+  db.prepare('UPDATE products SET width_cm = 150 WHERE id = ?').run(id);
+  const img = db.prepare("SELECT id FROM product_images WHERE product_id = ? AND label = 'Blue'").get(id).id;
+  let page = await (await fetch(`${base}/catalogue/cheap-print`)).text();
+  assert.doesNotMatch(page, /data-fullwidth/); // no flat photo yet
+
+  const login = await fetch(`${base}/portal/api/login`, { method: 'POST', headers: { 'X-KH-Portal': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'ux', password: 'ux-test-password-1' }) });
+  const headers = { 'X-KH-Portal': '1', 'Content-Type': 'application/json', cookie: login.headers.get('set-cookie').split(';')[0] };
+  const patch = (body) => fetch(`${base}/portal/api/products/${id}/images/${img}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+  assert.equal((await patch({ flat_url: 'https://evil.example/x.jpg' })).status, 400);
+  assert.equal((await patch({ flat_url: '/uploads/../x.jpg' })).status, 400);
+  assert.equal((await patch({ flat_url: '/uploads/flat-a.jpg', flat_cm: 2 })).status, 400);
+  assert.equal((await patch({ flat_url: '/uploads/flat-a.jpg', flat_cm: 'abc' })).status, 400);
+  assert.equal((await patch({ flat_url: '/uploads/flat-missing.jpg', flat_cm: 50 })).status, 400); // must really exist
+  fs.mkdirSync(path.join(dir, 'uploads'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'uploads', 'flat-a.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+  assert.equal((await patch({ flat_url: '/uploads/flat-a.jpg', flat_cm: 50 })).status, 200);
+
+  page = await (await fetch(`${base}/catalogue/cheap-print`)).text();
+  assert.match(page, /data-fullwidth data-width="150"/);
+  assert.ok(page.includes('"src":"/uploads/flat-a.jpg","cm":50'));
+  assert.match(page, /See 1 m at full width/);
+
+  assert.equal((await patch({ flat_url: '', flat_cm: '' })).status, 200); // remove
+  assert.equal(db.prepare('SELECT flat_url, flat_cm FROM product_images WHERE id = ?').get(img).flat_url, null);
+  page = await (await fetch(`${base}/catalogue/cheap-print`)).text();
+  assert.doesNotMatch(page, /data-fullwidth/);
+});

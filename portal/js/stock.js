@@ -156,12 +156,24 @@ export async function productEditView(view, ctx) {
     <div>${isNew ? '' : h`
       <section class="panel">
         <h2>Photos &amp; swatches</h2>
-        <p class="muted small" style="margin-top:0">The first photo is the main one. Add one photo per colour or design — customers can flick through them.</p>
+        <p class="muted small" style="margin-top:0">The first photo is the main one. Add one photo per colour or design — customers can flick through them.
+          For patterned fabric, open “Colour name &amp; full-width sample” to add a flat photo and its width: the website then shows a to-scale metre with rulers.</p>
         <div class="gallery-edit" id="gallery">
           ${detail.images.map((im, i) => h`<div class="gimg">${i === 0 ? h`<span class="main-tag">Main</span>` : ''}
             <img src="${im.url}" alt="" loading="lazy">
             <div class="gbar">${i ? h`<button class="btn btn-light btn-sm" data-main="${im.id}" type="button">Make main</button>` : ''}
-              <button class="btn btn-danger btn-sm" data-rm="${im.id}" type="button">Remove</button></div></div>`)}
+              <button class="btn btn-danger btn-sm" data-rm="${im.id}" type="button">Remove</button></div>
+            <details class="gmore"><summary>${im.label || 'Name & sample'}${im.flat_url && im.flat_cm ? h` <span class="gok" title="Has a full-width sample">✓ sample</span>` : ''}</summary>
+              <form class="gform" data-img="${im.id}">
+                <label>Colour / design name<input name="label" value="${im.label || ''}" maxlength="60" placeholder="e.g. Emerald &amp; Gold"></label>
+                <div class="gflat">${im.flat_url ? h`<img src="${im.flat_url}" alt="Flat sample">` : h`<span class="muted small">No flat photo yet</span>`}
+                  <label class="btn btn-light btn-sm">${im.flat_url ? 'Replace' : 'Upload'} flat photo<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-flat-file></label>
+                  ${im.flat_url ? h`<button class="btn btn-light btn-sm" type="button" data-flat-clear>Remove</button>` : ''}</div>
+                <label>Width shown in the flat photo (cm)<span class="hint">Lay the fabric flat in even light, photograph it straight on, and measure how much fabric fits across the photo.</span>
+                  <input name="flat_cm" type="number" min="5" max="1000" step="0.5" value="${im.flat_cm ?? ''}" placeholder="e.g. 50"></label>
+                <button class="btn btn-sm" type="submit">Save</button>
+              </form>
+            </details></div>`)}
           <label class="drop" id="drop">+ Add photos<span class="hint">JPG, PNG or WebP · drag &amp; drop</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden id="file"></label>
         </div>
@@ -205,6 +217,35 @@ export async function productEditView(view, ctx) {
   view.querySelectorAll('[data-rm]').forEach((b) => {
     b.onclick = () => busy(b, async () => { await api(`/products/${p.id}/images/${b.dataset.rm}`, { method: 'DELETE' }); reload(); });
   });
+  // Colour name + flat sample per photo
+  view.querySelectorAll('form[data-img]').forEach((f) => {
+    const imgId = f.dataset.img;
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      busy(f.querySelector('[type=submit]'), async () => {
+        await api(`/products/${p.id}/images/${imgId}`, { method: 'PATCH', body: { label: f.label.value, flat_cm: f.flat_cm.value } });
+        toast('Saved');
+        reload();
+      });
+    };
+    f.querySelector('[data-flat-file]').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      busy(null, async () => {
+        const fd = new FormData();
+        fd.append('image', await shrink(file));
+        const { url } = await api('/upload', { method: 'POST', form: fd });
+        await api(`/products/${p.id}/images/${imgId}`, { method: 'PATCH', body: { flat_url: url, ...(f.flat_cm.value && { flat_cm: f.flat_cm.value }) } });
+        toast(f.flat_cm.value ? 'Flat photo added' : 'Flat photo added — now enter the width it shows, in cm');
+        reload();
+      });
+    };
+    f.querySelector('[data-flat-clear]')?.addEventListener('click', () => busy(null, async () => {
+      await api(`/products/${p.id}/images/${imgId}`, { method: 'PATCH', body: { flat_url: '', flat_cm: '' } });
+      reload();
+    }));
+  });
+
   view.querySelectorAll('[data-main]').forEach((b) => {
     b.onclick = () => busy(b, async () => { await api(`/products/${p.id}/images/${b.dataset.main}`, { method: 'PATCH', body: { main: true } }); reload(); });
   });

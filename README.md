@@ -24,6 +24,7 @@ Replacement for the 2021 WordPress site at kandhfabrics.co.za.
   - "You'll also need" suggestions (thread, zip, lining, tape…)
   - a sticky Enquire / WhatsApp bar on phones
   - the calculator's estimate offered as the quantity
+  - **See the full width**: for patterned fabric, one metre across the real roll width, drawn to scale from a flat photo, with cm rulers, a 50 cm close-up and an A4 page for scale (staff add the flat photo and its width per colourway in the portal; `npm run demo:samples` makes them for the demo)
 - **My fabric board** (`/board`): heart any fabric, then send the list on WhatsApp, share a link with a seamstress, or turn it into a swatch request
 - **Shop by colour**: colours are read automatically from every product photo (`src/colours.js`).
 - **Fabric calculator** (`/calculator`): curtains (fullness, widths, pattern repeat, 280 cm railroading, lining) and dressmaking or upholstery projects. It gives a price range and sends the estimate as a quote request.
@@ -83,7 +84,7 @@ npm run import:csv -- path\to\catalogue.csv path\to\photos
 npm test
 ```
 
-41 tests cover:
+42 tests cover:
 - escaping, validation, auth/CSRF and the stock ledger
 - calculator maths and colour classification
 - cart pricing (server prices only)

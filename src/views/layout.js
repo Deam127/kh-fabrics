@@ -166,6 +166,7 @@ ${settings.announcement ? html`<div class="announce">${settings.announcement}</d
 <script src="/js/site.js" defer></script>
 <script src="/js/shop.js" defer></script>
 <script src="/js/board.js" defer></script>
+<script src="/js/fullwidth.js" defer></script>
 ${scripts.map((src) => html`<script src="${src}" type="module"></script>`)}
 </body>
 </html>`);

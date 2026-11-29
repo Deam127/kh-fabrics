@@ -182,7 +182,7 @@ function complementsFor(product) {
 publicRouter.get('/catalogue/:slug', (req, res, next) => {
   const product = db.prepare(`${PRODUCT_SELECT} WHERE p.slug = ? AND p.is_active = 1`).get(req.params.slug);
   if (!product) return next();
-  const images = db.prepare('SELECT url, label, colour_hex, colour_families FROM product_images WHERE product_id = ? ORDER BY sort, id').all(product.id);
+  const images = db.prepare('SELECT url, label, colour_hex, colour_families, flat_url, flat_cm FROM product_images WHERE product_id = ? ORDER BY sort, id').all(product.id);
   const related = db.prepare(`${PRODUCT_SELECT} WHERE p.is_active = 1 AND d.slug = ? AND p.id != ?
     ORDER BY p.is_featured DESC, (p.image IS NULL), RANDOM() LIMIT 4`).all(product.dept_slug, product.id);
   res.send(pages.productPage({ settings: getSettings(), product, images, related, complements: complementsFor(product), departments: categoryTree() }));

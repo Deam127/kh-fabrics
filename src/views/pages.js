@@ -7,6 +7,7 @@ import { layout, icon } from './layout.js';
 import { productCard, categoryTile, instagramGrid, enquiryForm, gallery, favData } from './components.js';
 
 const showPrices = (s) => s.show_prices === '1';
+const jsonBlock = (data) => raw(JSON.stringify(data).replace(/</g, '\\u003c')); // safe inside <script type="application/json">
 const mapSrc = 'https://www.google.com/maps?q=Beacon+Bay+Crossing,+Bonza+Bay+Rd,+Beacon+Bay,+East+London&output=embed';
 
 function visitSection(settings) {
@@ -112,6 +113,7 @@ function buyBox(settings, p, images) {
     </div>
     <div class="product-links">
       ${p.unit === 'metre' ? html`<button type="button" class="link-btn" data-swatch="${swatchData}">${icon('swatch')} Request a swatch</button>` : ''}
+      ${p.unit === 'metre' && p.width_cm > 0 && images.some((i) => i.flat_url && i.flat_cm > 0) ? html`<a class="link-btn" href="#full-width">See 1 m at full width ↓</a>` : ''}
       ${p.image && p.unit === 'metre' ? html`<a class="link-btn" href="/visualiser?fabric=${p.slug}" data-viz-from-product>See it in a room →</a>` : ''}
       ${p.unit === 'metre' ? html`<a class="link-btn" href="/calculator?fabric=${p.slug}${p.dept_slug === 'curtaining' ? '' : '&mode=project'}">How much do I need? →</a>` : ''}
       <button type="button" class="link-btn" data-fav="${favData(p)}" aria-pressed="false">${icon('heart')} <span data-fav-label>Save to my board</span></button>
@@ -127,6 +129,38 @@ function stickyBar(settings, p) {
     <a class="btn btn-sm" href="#enquire">Enquire</a>
     <a class="btn btn-sm btn-wa" href="https://wa.me/${settings.whatsapp}" data-wa-product="${settings.whatsapp}" data-wa-text="${`Hi, I'm interested in ${p.name}${p.sku ? ` (${p.sku})` : ''}`}" target="_blank" rel="noopener" aria-label="WhatsApp us about ${p.name}">${icon('wa')}</a>
   </div>`;
+}
+
+/**
+ * "See the full width": one metre of the fabric across its real roll width, drawn to scale in the browser
+ * from each colourway's flat photo (flat_url, showing flat_cm across), with centimetre rulers.
+ */
+function fullWidthSample(p, images) {
+  const samples = images.filter((i) => i.flat_url && i.flat_cm > 0).map((i) => ({ label: i.label || '', src: i.flat_url, cm: i.flat_cm }));
+  if (p.unit !== 'metre' || !(p.width_cm > 0) || !samples.length) return '';
+  return html`<section class="section section-tight fullwidth" id="full-width" data-fullwidth data-width="${p.width_cm}">
+  <div class="wrap">
+    <div class="section-head section-head-sm"><div><p class="eyebrow">See the full width</p>
+      <h2>1 metre of ${p.name}, all ${p.width_cm} cm wide</h2></div>
+      <p class="muted small fw-note">Drawn to scale from a flat photo, so you can see how the pattern repeats across the roll. Rulers are in centimetres.</p></div>
+    <script type="application/json" data-fw-samples>${jsonBlock(samples)}</script>
+    <div class="fw-tools">
+      ${samples.length > 1 ? html`<div class="fw-designs" role="group" aria-label="Colourway">${samples.map((s, i) => html`<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-fw-design="${i}">${s.label || `Design ${i + 1}`}</button>`)}</div>` : ''}
+      <div class="fw-modes" role="group" aria-label="View">
+        <button type="button" class="chip on" data-fw-mode="full">Full metre</button>
+        <button type="button" class="chip" data-fw-mode="close">50 cm close-up</button>
+      </div>
+      <label class="fw-a4"><input type="checkbox" data-fw-a4> Show an A4 page for scale</label>
+    </div>
+    <div class="fw-stage" data-fw-stage>
+      <div class="fw-corner" aria-hidden="true">cm</div>
+      <svg class="fw-ruler fw-ruler-top" data-fw-top aria-hidden="true"></svg>
+      <svg class="fw-ruler fw-ruler-left" data-fw-left aria-hidden="true"></svg>
+      <canvas data-fw-canvas role="img" aria-label="${p.name}: one metre at full width, to scale"></canvas>
+    </div>
+    <p class="fw-caption" data-fw-caption>${p.width_cm} cm wide (the full roll width) × 100 cm long</p>
+  </div>
+</section>`;
 }
 
 /** "You'll also need": the haberdashery and extras that go with this fabric. */
@@ -267,6 +301,7 @@ export function productPage({ settings, product: p, images, related, complements
   </div>
 </section>
 ${stickyBar(settings, p)}
+${fullWidthSample(p, images)}
 ${complements.length ? completeTheLook(settings, p, complements) : ''}
 <section class="section band" id="enquire">
   <div class="wrap narrow">${enquiryForm({ type: 'product', product: p, heading: `Ask about ${p.name}`, intro: 'Tell us how much you need and we’ll confirm availability and price.' })}</div>

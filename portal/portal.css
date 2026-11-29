@@ -163,3 +163,21 @@ dialog::backdrop { background: rgba(10, 20, 45, .45); }
   .stock-card-qty strong { flex: 1; text-align: center; font-size: 1.05rem; }
   .stock-card-qty strong.low { color: var(--bad); }
 }
+
+/* Photo tile options: colour name + flat "full-width" sample. An open tile takes the whole row. */
+.gmore { background: var(--white); border-top: 1px solid var(--line); }
+.gmore summary { cursor: pointer; font-size: .72rem; font-weight: 600; padding: .4rem .5rem; color: var(--navy); list-style: none; }
+.gmore summary::-webkit-details-marker { display: none; }
+.gmore summary::before { content: '▸ '; }
+.gmore[open] summary::before { content: '▾ '; }
+.gimg:has(.gmore[open]) { grid-column: 1 / -1; display: grid; grid-template-columns: 110px 1fr; align-items: start; }
+.gimg:has(.gmore[open]) > img { grid-row: span 2; }
+.gimg:has(.gmore[open]) .gmore { border-top: 0; border-left: 1px solid var(--line); }
+.gform { display: grid; gap: .6rem; padding: .3rem .8rem .8rem; }
+.gform label { margin: 0; font-size: .82rem; }
+.gflat { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.gflat img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); aspect-ratio: auto; }
+.gflat label.btn { cursor: pointer; }
+.gflat input[type="file"] { display: none; }
+.gmore summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gok { color: var(--ok, #1e6b37); font-weight: 700; }

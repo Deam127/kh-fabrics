@@ -194,4 +194,7 @@ CREATE TABLE order_items (
     results INTEGER NOT NULL DEFAULT 0,
     last_at TEXT NOT NULL DEFAULT (datetime('now'))
   );`,
+  // 4: a flat, evenly lit photo per colourway and how many cm across it shows, for the true-scale "full width" sample
+  `ALTER TABLE product_images ADD COLUMN flat_url TEXT;
+  ALTER TABLE product_images ADD COLUMN flat_cm REAL;`,
 ];
