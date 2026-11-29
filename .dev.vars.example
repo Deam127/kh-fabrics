@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run cf:dev` (local only, never committed).
+NODE_ENV=development
+SITE_URL=http://127.0.0.1:8787
+ADMIN_TOKEN=change-me-to-a-long-random-string-for-local-use

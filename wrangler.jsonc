@@ -1,0 +1,32 @@
+// K & H Fabrics on Cloudflare (Workers + Durable Object SQLite + R2 + Email Service + Cron).
+// Deploy: npm run cf:deploy   ·   Local: npm run cf:dev   ·   Guide: docs/DEPLOY.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kh-fabrics",
+  "main": "src/cf/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node scripts/cf-build.js" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "alias": { "nodemailer": "./src/cf/stubs/nodemailer.js" },
+  "durable_objects": { "bindings": [{ "name": "SHOP", "class_name": "Shop" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shop"] }],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "kh-fabrics-photos" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "NODE_ENV": "production",
+    "SITE_URL": "https://www.kandhfabrics.co.za",
+    "BEHIND_CLOUDFLARE": "1",
+    "MAIL_FROM": "K & H Fabrics <website@kandhfabrics.co.za>",
+    "PAYFAST_SANDBOX": "1"
+  }
+  // Secrets (never in this file): wrangler secret put PAYFAST_MERCHANT_ID / PAYFAST_MERCHANT_KEY /
+  // PAYFAST_PASSPHRASE / GOOGLE_PLACES_API_KEY / ADMIN_TOKEN (only while moving data in).
+}
